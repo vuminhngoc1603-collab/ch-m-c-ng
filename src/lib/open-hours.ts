@@ -1,10 +1,11 @@
 // Giờ mở web (giờ VN). Ngoài các khung này web đóng, không truy vấn database,
 // để database (Neon Free, tính theo giờ compute) được ngủ.
-// Mặc định: quanh các giờ chấm công (sớm ~30 phút, trễ ~30 phút) + buổi tối 19h–24h để trộm xu.
+// Mặc định: trước/sau 5 phút quanh các khung cho ăn sáng và chiều, trưa mở trong khung đóng cửa 11h30–12h15,
+// buổi tối 17h–22h30 (đóng cửa chiều, ca tối 19h, đóng cửa 22h15–22h30 và trộm xu).
 // Đổi bằng biến môi trường OPEN_HOURS, vd "07:20-09:30,19:00-24:00"; "off" = luôn mở.
 // Lưu ý: không đọc ca từ database (middleware không được gọi DB), admin sửa giờ ca thì sửa cả OPEN_HOURS.
 
-export const DEFAULT_OPEN_HOURS = "07:20-09:30,11:00-12:45,13:00-14:30,16:30-18:30,19:00-24:00";
+export const DEFAULT_OPEN_HOURS = "07:45-08:05,08:25-09:05,11:30-12:15,13:25-14:05,17:00-22:30";
 
 export type Window = { start: number; end: number };
 
