@@ -1,13 +1,15 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 
-export async function currentUser() {
+/** Đọc phiên đăng nhập 1 lần cho mỗi lượt tải trang (giảm số truy vấn DB). */
+export const currentUser = cache(async () => {
   const s = await auth();
   if (!s?.user?.id) return null;
   return prisma.user.findUnique({ where: { id: s.user.id } });
-}
+});
 
 export async function requireUser() {
   const u = await currentUser();
