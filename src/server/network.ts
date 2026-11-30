@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { User } from "@prisma/client";
 import { prisma, AppError } from "@/lib/db";
 import { ipInCidr } from "@/lib/ip";
@@ -19,14 +20,16 @@ export type NetworkPolicy = { mode: NetworkMode; scope: NetworkScope };
 const KEY = "networkLock";
 const DEFAULT: NetworkPolicy = { mode: "off", scope: "actions" };
 
-export async function getNetworkPolicy(): Promise<NetworkPolicy> {
+export const getNetworkPolicy = cache(async (): Promise<NetworkPolicy> => {
   const row = await prisma.setting.findUnique({ where: { key: KEY } });
   const v = (row?.value ?? {}) as Partial<NetworkPolicy>;
   return {
     mode: v.mode === "warn" || v.mode === "enforce" ? v.mode : "off",
     scope: v.scope === "login" ? "login" : DEFAULT.scope,
   };
-}
+});
+
+const allowedNetworks = cache(() => prisma.allowedNetwork.findMany());
 
 export async function saveNetworkPolicy(p: NetworkPolicy) {
   await prisma.setting.upsert({ where: { key: KEY }, create: { key: KEY, value: p }, update: { value: p } });
@@ -52,7 +55,7 @@ export function isExempt(user: NetUser, now = new Date()) {
 }
 
 export async function checkNetwork(user: NetUser, ip: string | null): Promise<NetworkCheck> {
-  const [policy, nets] = await Promise.all([getNetworkPolicy(), prisma.allowedNetwork.findMany()]);
+  const [policy, nets] = await Promise.all([getNetworkPolicy(), allowedNetworks()]);
   const hit = nets.find((n) => ipInCidr(ip, n.cidr));
   const exempt = isExempt(user);
   const onCompany = !!hit || exempt;
