@@ -25,6 +25,15 @@ Quên đóng cửa thì đồng nghiệp được trộm xu, bỏ bữa thì con
 
 Mọi mốc giờ tính theo giờ Việt Nam (UTC+7) và lấy giờ máy chủ.
 
+## Giờ mở web (tiết kiệm database)
+
+Ngoài giờ mở, nhân viên vào web chỉ thấy trang tĩnh "Sân đang đóng cửa" (`/closed`), không gọi database, để database (Neon Free, tính theo giờ compute) được ngủ.
+
+- Mặc định (giờ VN): **07h20–09h30, 11h00–12h45, 13h00–14h30, 16h30–18h30, 19h00–24h00**. Tức là sớm/trễ khoảng 30 phút quanh mọi khung cho ăn/đóng cửa, cộng buổi tối 19h–24h để trộm xu.
+- Đổi bằng biến môi trường `OPEN_HOURS` trên Vercel, vd `07:20-09:30,19:00-24:00`; `off` = luôn mở. Admin sửa giờ ca thì nhớ sửa cả `OPEN_HOURS`.
+- Luôn mở: `/admin/*`, `/login`, đăng nhập Google, `/api/cron`, CSV báo cáo. Admin vào ngoài giờ qua link "Admin vào trang quản trị" trên trang đóng cửa.
+- Code: `src/lib/open-hours.ts`, `src/middleware.ts`.
+
 ## Khoá Wi-Fi công ty
 
 Trang **Wi-Fi** của admin (`/admin/network`). Trình duyệt không cho web đọc tên Wi-Fi, nên hệ thống nhận ra Wi-Fi công ty qua **IP công cộng** của đường mạng đó (cần IP tĩnh).
