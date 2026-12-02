@@ -1,7 +1,8 @@
 import { PrismaClient, Prisma } from "@prisma/client";
 
 const g = globalThis as unknown as { prisma?: PrismaClient };
-export const prisma = g.prisma ?? new PrismaClient();
+// Có database Neon (gắn trên Vercel với tiền tố NEON) thì dùng Neon, không thì dùng DATABASE_URL.
+export const prisma = g.prisma ?? new PrismaClient(process.env.NEON_DATABASE_URL ? { datasourceUrl: process.env.NEON_DATABASE_URL } : undefined);
 if (process.env.NODE_ENV !== "production") g.prisma = prisma;
 
 export type Tx = Prisma.TransactionClient;
